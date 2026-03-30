@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNETCOM Week 4 – TCP and IP Addressing | Mock Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1a2b5e; --navy2: #243372; --gold: #c9a84c; --gold2: #e8c96a;
+  --bg: #f0f2f7; --surface: #ffffff; --surface2: #f7f9fc; --border: #d8dce8;
+  --text: #1c2340; --text2: #4a5278; --text3: #7a82a0;
+  --correct: #16a34a; --correct-bg: #dcfce7; --correct-border: #86efac;
+  --wrong: #dc2626; --wrong-bg: #fee2e2; --wrong-border: #fca5a5;
+  --missed: #15803d; --missed-bg: #d1fae5; --missed-border: #6ee7b7;
+  --flag: #f97316; --flag-bg: #fff7ed; --flag-border: #fed7aa;
+  --easy: #16a34a; --med: #d97706; --hard: #dc2626;
+  --mc-sel: #2563eb; --mc-sel-bg: #eff6ff; --mc-sel-border: #93c5fd;
+  --shadow: 0 2px 12px rgba(26,43,94,0.10);
+  --shadow-lg: 0 8px 32px rgba(26,43,94,0.16);
+  --radius: 12px; --radius-sm: 8px;
+  --timer-h: 56px;
+  --credit-h: 30px;
+}
+[data-theme="dark"] {
+  --bg: #0f1628; --surface: #1a2340; --surface2: #1e2a4a; --border: #2e3a5c;
+  --text: #e8ecf8; --text2: #9aa4c8; --text3: #5a6488;
+  --correct-bg: #052e16; --correct-border: #166534;
+  --wrong-bg: #450a0a; --wrong-border: #991b1b;
+  --missed-bg: #022c22; --missed-border: #065f46;
+  --flag-bg: #431407; --flag-border: #c2410c;
+  --mc-sel-bg: #1e3a5f; --mc-sel-border: #3b82f6;
+  --shadow: 0 2px 12px rgba(0,0,0,0.4); --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+h1,h2,h3,.label{font-family:'Syne',sans-serif}
+
+/* CREDIT BAR */
+.credit-bar{background:var(--navy);color:#aab8e0;font-size:11px;padding:0 16px;height:var(--credit-h);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;z-index:200;position:relative}
+.credit-bar a{color:var(--gold);text-decoration:none}
+.credit-bar .sep{opacity:.4;margin:0 6px}
+
+/* TIMER BAR */
+.timer-bar{position:sticky;top:0;z-index:150;background:var(--navy);height:var(--timer-h);display:flex;align-items:center;padding:0 16px;gap:12px;box-shadow:0 2px 16px rgba(0,0,0,0.3)}
+.timer-display{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;min-width:72px;letter-spacing:1px}
+.timer-bar.warn .timer-display{color:var(--gold2)}
+.timer-bar.danger .timer-display{color:#ff6b6b;animation:pulse-text 1s ease-in-out infinite}
+@keyframes pulse-text{0%,100%{opacity:1}50%{opacity:.6}}
+.timer-progress-wrap{flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
+.timer-progress{height:100%;background:linear-gradient(90deg,#4ade80,#22d3ee);border-radius:4px;transition:width .5s linear,background .5s}
+.timer-bar.warn .timer-progress{background:linear-gradient(90deg,var(--gold),#fbbf24)}
+.timer-bar.danger .timer-progress{background:linear-gradient(90deg,#ef4444,#f97316);animation:pulse-bar 1s ease-in-out infinite}
+@keyframes pulse-bar{0%,100%{opacity:1}50%{opacity:.7}}
+.answered-count{font-size:13px;color:#9db8e0;white-space:nowrap;font-weight:500}
+.streak-badge{background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;display:none;align-items:center;gap:4px;white-space:nowrap}
+.streak-badge.show{display:flex}
+.tb-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 13px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .2s;white-space:nowrap}
+.tb-btn:hover{background:rgba(255,255,255,.2)}
+
+/* MAIN */
+.main-wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+
+/* GITHUB CARD */
+.gh-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border-radius:var(--radius);padding:20px;display:flex;gap:16px;align-items:flex-start;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:var(--shadow-lg);margin-bottom:24px;border:1px solid rgba(201,168,76,.25);position:relative;overflow:hidden}
+.gh-card::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(201,168,76,.15) 0%,transparent 70%);pointer-events:none}
+.gh-card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.gh-initials{width:64px;height:64px;min-width:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#a07030);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;border:3px solid rgba(201,168,76,.5)}
+.gh-body{flex:1;min-width:0}
+.gh-username-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.gh-username{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff}
+.gh-creator-badge{background:var(--gold);color:#1a2b5e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;font-family:'Syne',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.gh-meta{font-size:12px;color:#9db8e0;margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap}
+.gh-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.gh-stat{text-align:center}
+.gh-stat-num{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--gold2)}
+.gh-stat-lbl{font-size:10px;color:#7a96c8;text-transform:uppercase;letter-spacing:.5px}
+.gh-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gh-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#c8d8f0;font-size:11px;padding:3px 10px;border-radius:20px}
+.gh-pill.ach{background:rgba(201,168,76,.15);border-color:rgba(201,168,76,.3);color:var(--gold2)}
+.gh-pill.school{background:rgba(74,143,226,.15);border-color:rgba(74,143,226,.3);color:#93c5fd}
+
+/* EXAM HEADER */
+.exam-header{text-align:center;margin-bottom:28px}
+.exam-title{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:4px}
+[data-theme="dark"] .exam-title{color:var(--gold2)}
+.exam-sub{color:var(--text2);font-size:14px}
+.exam-info-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:12px}
+.exam-info-pill{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:12px;color:var(--text2);font-weight:500}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;gap:10px;margin:28px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.section-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.section-title{font-size:18px;font-weight:700;color:var(--navy)}
+[data-theme="dark"] .section-title{color:var(--gold2)}
+.section-count{margin-left:auto;background:var(--surface2);border:1px solid var(--border);color:var(--text3);font-size:12px;padding:3px 10px;border-radius:12px}
+
+/* QUESTION CARD */
+.qcard{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:18px 18px 16px;margin-bottom:12px;position:relative;transition:border-color .2s,box-shadow .2s,background .2s}
+.qcard.flagged{border-color:var(--flag);box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+.qcard.correct-card{border-color:var(--correct);background:var(--correct-bg)}
+.qcard.wrong-card{border-color:var(--wrong);background:var(--wrong-bg)}
+.qcard-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.qnum{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text3);white-space:nowrap;margin-top:2px}
+.qtext{font-size:15px;line-height:1.55;color:var(--text);flex:1}
+.qtags{display:flex;gap:6px;align-items:center;margin-left:auto;flex-shrink:0}
+.tag-diff{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px}
+.tag-diff.Easy{background:#dcfce7;color:#15803d}
+.tag-diff.Medium{background:#fef3c7;color:#b45309}
+.tag-diff.Hard{background:#fee2e2;color:#b91c1c}
+[data-theme="dark"] .tag-diff.Easy{background:#052e16;color:#4ade80}
+[data-theme="dark"] .tag-diff.Medium{background:#451a03;color:#fbbf24}
+[data-theme="dark"] .tag-diff.Hard{background:#450a0a;color:#f87171}
+.tag-slide{font-size:10px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:8px}
+.flag-btn{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;font-size:18px;opacity:.4;transition:opacity .2s,transform .2s;padding:2px}
+.flag-btn:hover{opacity:1;transform:scale(1.15)}
+.flag-btn.active{opacity:1}
+
+/* OPTIONS */
+.options-list{display:flex;flex-direction:column;gap:8px}
+.option-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .18s;background:var(--surface2);user-select:none}
+.option-item:hover{border-color:var(--mc-sel);background:var(--mc-sel-bg)}
+.option-item.selected{border-color:var(--mc-sel);background:var(--mc-sel-bg)}
+.option-item.selected .radio-dot{background:var(--mc-sel);border-color:var(--mc-sel)}
+.option-item.selected .radio-dot::after{opacity:1}
+.option-item.opt-correct{border-color:var(--correct);background:var(--correct-bg);pointer-events:none}
+.option-item.opt-correct .radio-dot{background:var(--correct);border-color:var(--correct)}
+.option-item.opt-correct .radio-dot::after{opacity:1}
+.option-item.opt-wrong{border-color:var(--wrong);background:var(--wrong-bg);pointer-events:none}
+.option-item.opt-wrong .radio-dot{background:var(--wrong);border-color:var(--wrong)}
+.option-item.opt-wrong .radio-dot::after{opacity:1}
+.option-item.opt-missed{border-color:var(--missed);background:var(--missed-bg);pointer-events:none}
+.option-item.opt-missed .radio-dot{background:var(--missed);border-color:var(--missed)}
+.option-item.opt-missed .radio-dot::after{opacity:1}
+.option-item.opt-neutral{pointer-events:none;opacity:.7}
+.radio-dot{width:18px;height:18px;min-width:18px;border-radius:50%;border:2px solid var(--border);position:relative;transition:all .18s;background:var(--surface)}
+.radio-dot::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#fff;opacity:0;transition:opacity .18s}
+.option-label{font-size:13px;font-weight:700;color:var(--text3);min-width:18px;font-family:'Syne',sans-serif}
+.option-text{font-size:14px;color:var(--text);flex:1;line-height:1.4}
+
+/* TF buttons */
+.tf-options{display:flex;gap:10px}
+.tf-btn{flex:1;padding:12px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:600;font-family:'Syne',sans-serif;background:var(--surface2);color:var(--text2);transition:all .18s;text-align:center}
+.tf-btn:hover{border-color:var(--mc-sel);color:var(--mc-sel)}
+.tf-btn.selected{border-color:var(--mc-sel);background:var(--mc-sel-bg);color:var(--mc-sel)}
+.tf-btn.tf-correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);pointer-events:none}
+.tf-btn.tf-wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);pointer-events:none}
+.tf-btn.tf-missed{border-color:var(--missed);background:var(--missed-bg);color:var(--missed);pointer-events:none}
+.tf-btn.tf-neutral{pointer-events:none;opacity:.7}
+
+/* TEXT INPUTS */
+.text-answer-wrap{margin-top:4px}
+.text-answer-input{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.text-answer-input:focus{border-color:var(--mc-sel)}
+.text-answer-input:disabled{opacity:.8;cursor:not-allowed}
+.text-answer-input.inp-correct{border-color:var(--correct);background:var(--correct-bg)}
+.text-answer-input.inp-wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+.enum-fields{display:flex;flex-direction:column;gap:8px}
+.enum-field-row{display:flex;align-items:center;gap:8px}
+.enum-field-num{font-size:12px;font-weight:700;color:var(--text3);min-width:20px;font-family:'Syne',sans-serif}
+.comp-hint{font-size:12px;color:var(--text3);margin-top:6px;font-style:italic}
+
+/* EXPLANATION BOX */
+.expl-box{margin-top:14px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;line-height:1.6;display:none}
+.expl-box.show{display:block}
+.expl-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.expl-answer{color:var(--correct);font-weight:600;margin-bottom:8px}
+.expl-general{color:var(--text2);margin-bottom:8px}
+.expl-options{display:flex;flex-direction:column;gap:4px}
+.expl-opt{padding:6px 10px;border-radius:6px;font-size:12.5px}
+.expl-opt.expl-correct{background:var(--correct-bg);border-left:3px solid var(--correct);color:var(--text)}
+.expl-opt.expl-wrong{background:var(--wrong-bg);border-left:3px solid var(--wrong);color:var(--text)}
+.expl-opt-label{font-weight:700;font-family:'Syne',sans-serif;margin-right:4px}
+.correct-reveal{display:none;margin-top:10px;padding:10px 14px;background:var(--correct-bg);border:1px solid var(--correct-border);border-radius:var(--radius-sm);font-size:13px;color:var(--correct);font-weight:600}
+.correct-reveal.show{display:block}
+
+/* RESULTS */
+#results-section{display:none}
+.score-banner{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:28px;margin-bottom:24px;text-align:center;position:relative;overflow:hidden}
+.score-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:200px;height:200px;background:radial-gradient(circle,rgba(201,168,76,.2) 0%,transparent 70%)}
+.score-main{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--gold2);line-height:1}
+.score-pct{font-size:22px;color:#b0c4e8;margin:4px 0}
+.score-status{display:inline-block;font-size:14px;font-weight:700;padding:6px 20px;border-radius:20px;margin-top:8px;font-family:'Syne',sans-serif}
+.score-status.pass{background:var(--correct);color:#fff}
+.score-status.fail{background:var(--wrong);color:#fff}
+.score-streak{margin-top:12px;font-size:14px;color:#9db8e0}
+.score-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.score-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#c8d8f0;font-size:12px;padding:4px 12px;border-radius:20px}
+.score-pill span{font-weight:700;color:var(--gold2)}
+
+.perf-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+.perf-title{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--navy)}
+[data-theme="dark"] .perf-title{color:var(--gold2)}
+.perf-bars{display:flex;flex-direction:column;gap:12px}
+.perf-row{display:flex;align-items:center;gap:10px}
+.perf-label{font-size:12px;font-weight:600;color:var(--text2);min-width:130px;text-align:right;font-family:'Syne',sans-serif}
+.perf-bar-wrap{flex:1;height:24px;background:var(--surface2);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.perf-bar{height:100%;border-radius:4px;transition:width 1s ease-out;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;width:0}
+.perf-pct{font-size:12px;font-weight:700;min-width:36px;text-align:right;color:var(--text2)}
+
+.retake-btn{display:block;width:100%;max-width:320px;margin:0 auto;padding:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold2);font-size:16px;font-weight:700;font-family:'Syne',sans-serif;border:2px solid var(--gold);border-radius:var(--radius);cursor:pointer;transition:transform .2s,box-shadow .2s;text-align:center}
+.retake-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,43,94,.3)}
+
+/* NAVIGATOR */
+.nav-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:none;backdrop-filter:blur(2px)}
+.nav-overlay.open{display:block}
+.nav-panel{position:fixed;right:0;top:0;bottom:0;width:300px;max-width:90vw;background:var(--surface);z-index:301;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:20px;box-shadow:-4px 0 24px rgba(0,0,0,.15)}
+.nav-panel.open{transform:translateX(0)}
+.nav-header{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+[data-theme="dark"] .nav-header{color:var(--gold2)}
+.nav-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);line-height:1}
+.nav-section-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px;font-family:'Syne',sans-serif}
+.nav-grid{display:flex;flex-wrap:wrap;gap:6px}
+.nav-box{width:36px;height:36px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12px;font-weight:700;font-family:'Syne',sans-serif;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .18s}
+.nav-box:hover{border-color:var(--navy);color:var(--navy)}
+.nav-box.answered{background:var(--navy);border-color:var(--navy);color:#fff}
+.nav-box.flagged{background:var(--flag-bg);border-color:var(--flag);color:var(--flag)}
+.nav-box.nav-correct{background:var(--correct);border-color:var(--correct);color:#fff}
+.nav-box.nav-wrong{background:var(--wrong);border-color:var(--wrong);color:#fff}
+.nav-box.nav-skipped{background:var(--wrong-bg);border-color:var(--wrong-border);color:var(--wrong);opacity:.6}
+
+/* SUBMIT MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--radius);padding:28px;max-width:400px;width:90%;box-shadow:var(--shadow-lg);text-align:center}
+.modal-icon{font-size:36px;margin-bottom:10px}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:8px}
+[data-theme="dark"] .modal-title{color:var(--gold2)}
+.modal-body{color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.5}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.btn-submit-confirm{background:var(--gold);color:var(--navy);padding:10px 24px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:transform .2s}
+.btn-submit-confirm:hover{transform:scale(1.04)}
+.btn-cancel{background:var(--surface2);color:var(--text2);padding:10px 20px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* FOOTER */
+.footer-credit{background:var(--navy);color:#7a96c8;font-size:11px;text-align:center;padding:14px 16px;margin-top:40px}
+.footer-credit a{color:var(--gold);text-decoration:none}
+
+/* UTILS */
+.sr-only{display:none}
+@media(max-width:600px){
+  .timer-bar{padding:0 10px;gap:8px}
+  .timer-display{font-size:18px}
+  .main-wrap{padding:16px 12px 50px}
+  .gh-card{flex-direction:column}
+  .gh-stats{gap:12px}
+  .perf-label{min-width:90px;font-size:11px}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- TOP CREDIT BAR -->
+<div class="credit-bar">
+  <span>Kim Cedrick C. Villar &nbsp;<span class="sep">|</span>&nbsp; BSIT / DNETCOM &nbsp;<span class="sep">|</span>&nbsp; National University – Fairview &nbsp;<span class="sep">|</span>&nbsp; IT-252</span>
+  <span>March 30, 2026 &nbsp;<span class="sep">|</span>&nbsp; <a href="https://github.com/Ceddrickx" target="_blank">github.com/Ceddrickx</a></span>
+</div>
+
+<!-- TIMER BAR -->
+<div class="timer-bar" id="timerBar">
+  <div class="timer-display" id="timerDisplay">20:00</div>
+  <div class="timer-progress-wrap"><div class="timer-progress" id="timerProgress" style="width:100%"></div></div>
+  <div class="answered-count" id="answeredCount">0 / 63</div>
+  <div class="streak-badge" id="streakBadge" aria-live="polite"></div>
+  <button class="tb-btn" onclick="toggleNav()">🗺 Navigator</button>
+  <button class="tb-btn" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+  <button class="tb-btn" onclick="openSubmitModal()" id="submitBtn">Submit ✓</button>
+</div>
+
+<!-- NAVIGATOR -->
+<div class="nav-overlay" id="navOverlay" onclick="toggleNav()"></div>
+<div class="nav-panel" id="navPanel">
+  <div class="nav-header">Question Navigator <button class="nav-close" onclick="toggleNav()">✕</button></div>
+  <div id="navContent"></div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">📋</div>
+    <div class="modal-title" id="modalTitle">Submit Exam</div>
+    <div class="modal-body" id="modalBody">Are you sure you want to submit?</div>
+    <div class="modal-btns">
+      <button class="btn-submit-confirm" onclick="confirmSubmit()">✓ Yes, Submit</button>
+      <button class="btn-cancel" onclick="closeModal()">✗ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <!-- GITHUB CARD -->
+  <div class="gh-card" onclick="window.open('https://github.com/Ceddrickx','_blank')">
+    <div class="gh-initials">KC</div>
+    <div class="gh-body">
+      <div class="gh-username-row">
+        <span class="gh-username">Ceddrickx</span>
+        <span class="gh-creator-badge">Creator</span>
+      </div>
+      <div class="gh-meta">
+        <span>📍 Philippines</span>
+        <span>📸 @cdrck_vllr</span>
+      </div>
+      <div class="gh-stats">
+        <div class="gh-stat"><div class="gh-stat-num">9</div><div class="gh-stat-lbl">Repos</div></div>
+        <div class="gh-stat"><div class="gh-stat-num">4</div><div class="gh-stat-lbl">Followers</div></div>
+        <div class="gh-stat"><div class="gh-stat-num">5</div><div class="gh-stat-lbl">Following</div></div>
+      </div>
+      <div class="gh-pills">
+        <span class="gh-pill ach">🦈 Pull Shark</span>
+        <span class="gh-pill ach">🤠 YOLO</span>
+        <span class="gh-pill school">🎓 BSIT – IT-252</span>
+        <span class="gh-pill school">🏫 NU Fairview</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM HEADER -->
+  <div class="exam-header">
+    <div class="exam-title">DNETCOM Week 4 Mock Exam</div>
+    <div class="exam-sub">TCP and IP Addressing</div>
+    <div class="exam-info-row">
+      <div class="exam-info-pill">⏱ 20 Minutes</div>
+      <div class="exam-info-pill">📝 63 Questions</div>
+      <div class="exam-info-pill">🎯 Passing: 75%</div>
+      <div class="exam-info-pill">7 Sections</div>
+    </div>
+  </div>
+
+  <!-- RESULTS (hidden until submit) -->
+  <div id="results-section">
+    <div class="score-banner" id="scoreBanner"></div>
+    <div class="perf-section">
+      <div class="perf-title">📊 Performance by Section</div>
+      <div class="perf-bars" id="perfBars"></div>
+    </div>
+    <button class="retake-btn" onclick="retakeExam()">🔄 Retake Exam</button>
+    <div style="margin:24px 0 8px;padding-bottom:8px;border-bottom:2px solid var(--border);font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--navy)">Review Your Answers</div>
+  </div>
+
+  <!-- QUESTIONS CONTAINER -->
+  <div id="questionsContainer"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-credit">
+  Kim Cedrick C. Villar &nbsp;|&nbsp; BSIT / DNETCOM &nbsp;|&nbsp; National University – Fairview &nbsp;|&nbsp; IT-252 &nbsp;|&nbsp; March 30, 2026 &nbsp;|&nbsp;
+  <a href="https://github.com/Ceddrickx" target="_blank">github.com/Ceddrickx</a>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────
+//  QUESTION BANK
+// ─────────────────────────────────────────────────
+const BANK = {
+mc:[
+{id:'mc1',slide:3,difficulty:'Easy',text:'What is an IP address?',
+options:['A physical hardware address permanently assigned to a network interface card','A unique identifying number assigned to every device connected to the internet','A set of rules governing the format and transmission of data over a network','The maximum rate at which data can be transmitted over a network connection'],
+answer:1,
+why:['Incorrect. A physical hardware address permanently assigned to a NIC is called a MAC (Media Access Control) address, not an IP address.','Correct. An IP address is the unique identifying number assigned to every device connected to the internet, providing a logical location for each host.','Incorrect. A set of rules governing data format and transmission describes a network protocol, not an IP address.','Incorrect. The maximum data transmission rate describes bandwidth, not an IP address.'],
+explanation:'An IP address is the unique identifying number assigned to every device connected to the internet. It serves as a logical address, enabling devices to send and receive data across networks.'},
+
+{id:'mc2',slide:5,difficulty:'Easy',text:'Which type of IP address is visible on the internet and typically assigned to the main device connecting a network to an ISP?',
+options:['Private IP Address','Static IP Address','Public IP Address','Dynamic IP Address'],
+answer:2,
+why:['Incorrect. A private IP address is internal-facing — it is only accessible within a local network, not directly on the internet.','Incorrect. Static describes how an IP is assigned (manually, permanently), not its visibility or location relative to the internet.','Correct. A public (external-facing) IP address is assigned to the router or gateway that connects a home/business to an ISP and is visible on the internet.','Incorrect. Dynamic describes how an IP is assigned (automatically, changes per session), not whether it is public or private.'],
+explanation:'A public IP address is the external-facing address assigned to the primary device (usually a router) connecting to an ISP. All devices on the local network communicate externally using this shared public IP.'},
+
+{id:'mc3',slide:6,difficulty:'Easy',text:'Which protocol is responsible for automatically assigning IP addresses to devices on a network?',
+options:['TCP (Transmission Control Protocol)','DHCP (Dynamic Host Configuration Protocol)','NAT (Network Address Translation)','IPv6'],
+answer:1,
+why:['Incorrect. TCP is a transport-layer protocol responsible for reliable data transmission, not for assigning IP addresses.','Correct. DHCP (Dynamic Host Configuration Protocol) automates the assignment of IP addresses and network configuration to devices, drawing from a pool of available addresses.','Incorrect. NAT translates private IP addresses to a public IP for internet communication. It does not assign addresses to local devices.','Incorrect. IPv6 is an addressing standard and protocol version. It does not assign addresses to devices — DHCP or SLAAC does that.'],
+explanation:'DHCP (Dynamic Host Configuration Protocol) automates IP address assignment. When a device connects to a network, the DHCP server (usually the router) assigns an available IP, subnet mask, gateway, and DNS information automatically.'},
+
+{id:'mc4',slide:9,difficulty:'Easy',text:'How many bits does an IPv4 address use?',
+options:['64 bits','128 bits','32 bits','16 bits'],
+answer:2,
+why:['Incorrect. 64 bits is not a standard IP address size for any common IP version.','Incorrect. 128 bits is used by IPv6, not IPv4.','Correct. IPv4 addresses are 32 bits long, divided into four 8-bit octets in dotted decimal notation, supporting approximately 4.3 billion unique addresses.','Incorrect. 16 bits would only support 65,536 unique addresses — far too few for the internet.'],
+explanation:'IPv4 uses 32-bit addresses expressed as four octets in dotted decimal notation (e.g., 192.168.100.10). This provides a theoretical maximum of 2^32 ≈ 4.3 billion unique addresses.'},
+
+{id:'mc5',slide:9,difficulty:'Easy',text:'What notation is used to represent IPv4 addresses in their standard human-readable form?',
+options:['Hexadecimal colon notation','Dotted decimal notation','Base-64 encoding','Colon-separated binary notation'],
+answer:1,
+why:['Incorrect. Hexadecimal colon notation is used for IPv6 addresses (e.g., 2001:0DC8:E004:...), not IPv4.','Correct. IPv4 uses dotted decimal notation: four decimal values (0–255 each), each representing 8 bits, separated by dots (e.g., 192.168.100.10).','Incorrect. Base-64 encoding is used for binary-to-text encoding in applications like email — not for IP addresses.','Incorrect. While octets are internally 8-bit binary values, the standard readable format is dotted decimal, not colon-separated binary.'],
+explanation:'IPv4 addresses are written in dotted decimal notation — four decimal octets separated by dots. Each octet represents 8 bits (0–255). Example: 192.168.100.10.'},
+
+{id:'mc6',slide:10,difficulty:'Easy',text:'How many bits does an IPv6 address use?',
+options:['32 bits','64 bits','128 bits','256 bits'],
+answer:2,
+why:['Incorrect. 32 bits is used by IPv4, which IPv6 was designed to replace due to address exhaustion.','Incorrect. 64 bits is not a standard IP address size.','Correct. IPv6 uses 128-bit addresses, providing approximately 3.4 × 10^38 unique addresses — effectively unlimited for any foreseeable need.','Incorrect. 256 bits is not used by any standard IP addressing version.'],
+explanation:'IPv6 uses 128-bit addresses divided into eight 16-bit groups in hexadecimal, separated by colons. Example: 2001:0DC8:E004:0001:0000:0000:0000:F00A. This vastly expands on IPv4\'s 32-bit limit.'},
+
+{id:'mc7',slide:11,difficulty:'Medium',text:'What does a subnet mask determine in IP networking?',
+options:['The maximum number of devices that can connect to the internet simultaneously','The encryption key used for secure data transmission between hosts','Which part of an IP address identifies the network and which identifies the host','The maximum speed at which data packets travel across a network'],
+answer:2,
+why:['Incorrect. Subnet masks do not control the number of simultaneous internet connections — that is determined by hardware, routing, and ISP capacity.','Incorrect. Subnet masks are unrelated to encryption. Security is handled by protocols like TLS/SSL or IPsec.','Correct. A subnet mask uses bits set to 1 to mark the network portion and bits set to 0 to mark the host portion of an IP address, allowing routers to determine which network a device belongs to.','Incorrect. Packet speed is determined by bandwidth, hardware, and network infrastructure — not by the subnet mask.'],
+explanation:'A subnet mask is a 32-bit number that separates an IP address into two parts: the network portion (bits = 1) and the host portion (bits = 0). ANDing an IP with its subnet mask isolates the network address.'},
+
+{id:'mc8',slide:8,difficulty:'Easy',text:'What is the first octet range for Class A IP addresses?',
+options:['128 to 191','1 to 126','192 to 223','224 to 239'],
+answer:1,
+why:['Incorrect. 128–191 is the first octet range for Class B addresses.','Correct. Class A addresses use first octets 1–126. Octet 0 is reserved as the network zero address, and octet 127 is reserved for loopback (127.0.0.1), leaving 126 usable Class A networks.','Incorrect. 192–223 is the first octet range for Class C addresses.','Incorrect. 224–239 is the first octet range for Class D addresses, reserved for multicasting.'],
+explanation:'Class A uses first octets 1–126. Each Class A network can support approximately 16.7 million hosts (2^24 - 2). Octets 0 and 127 are reserved, giving exactly 126 usable Class A networks.'},
+
+{id:'mc9',slide:13,difficulty:'Medium',text:'What is the default subnet mask for a Class C network?',
+options:['255.0.0.0','255.255.0.0','255.255.255.0','255.255.255.255'],
+answer:2,
+why:['Incorrect. 255.0.0.0 is the default subnet mask for Class A — only 8 bits for the network portion.','Incorrect. 255.255.0.0 is the default subnet mask for Class B — 16 bits for the network portion.','Correct. Class C uses 255.255.255.0, meaning 24 bits identify the network and 8 bits identify the host, allowing up to 254 usable hosts per network.','Incorrect. 255.255.255.255 represents a host-specific broadcast or "all ones" mask, not a Class C default.'],
+explanation:'Class C default subnet mask is 255.255.255.0 (24 network bits, 8 host bits). This allows 2^8 = 256 total addresses, with 254 usable hosts (subtracting network and broadcast addresses).'},
+
+{id:'mc10',slide:14,difficulty:'Medium',text:'At which layer of the OSI model does the Transmission Control Protocol (TCP) operate?',
+options:['Network Layer (Layer 3)','Data Link Layer (Layer 2)','Transport Layer (Layer 4)','Application Layer (Layer 7)'],
+answer:2,
+why:['Incorrect. Layer 3 (Network) is where IP operates, handling logical addressing and packet routing between networks.','Incorrect. Layer 2 (Data Link) handles MAC addressing, frame creation, and error detection on a single network segment.','Correct. TCP operates at Layer 4 (Transport), which is responsible for end-to-end communication, reliable delivery, flow control, and error checking between applications.','Incorrect. Layer 7 (Application) is where user-facing protocols like HTTP, FTP, and SMTP operate.'],
+explanation:'TCP operates at the Transport Layer (Layer 4) of the OSI model. This layer provides reliable, ordered, error-checked communication between processes running on different hosts across a network.'},
+
+{id:'mc11',slide:18,difficulty:'Medium',text:'In the TCP three-way handshake, what does the server send in response to the client\'s initial SYN?',
+options:['Only an ACK acknowledging the client\'s sequence number','A SYN-ACK containing both acknowledgment and the server\'s own sequence number','A FIN to terminate the connection attempt','An RST to reset and restart the handshake'],
+answer:1,
+why:['Incorrect. An ACK alone is not sufficient during handshake setup — the server also needs to include its own SYN (with its Initial Sequence Number) to synchronize the other direction.','Correct. The server responds with SYN-ACK: it acknowledges the client\'s ISN (ACK = client ISN + 1) to confirm receipt, and sends its own SYN with a new ISN for the reverse connection.','Incorrect. FIN is used to terminate an already-established TCP connection — not to respond to a new connection attempt.','Incorrect. RST (Reset) is sent to abort a connection due to an error or refused connection, not as a normal handshake response.'],
+explanation:'Step 2 of the three-way handshake: the server sends SYN-ACK. This contains two values: ACK = client ISN + 1 (acknowledging the client\'s SYN), and the server\'s own ISN (for synchronizing data flow from server to client).'},
+
+{id:'mc12',slide:14,difficulty:'Medium',text:'What is the port range for well-known ports?',
+options:['1024 – 49151','49152 – 65535','0 – 1023','0 – 65535'],
+answer:2,
+why:['Incorrect. 1024–49151 are registered ports, assigned by IANA to specific applications (e.g., MySQL: 3306, RDP: 3389).','Incorrect. 49152–65535 are dynamic/ephemeral ports, temporarily used by clients as source ports during sessions.','Correct. Well-known ports (0–1023) are permanently assigned by IANA to standard services: HTTP (80), HTTPS (443), FTP (21), SSH (22), DNS (53).','Incorrect. 0–65535 is the full range of all TCP/UDP port numbers, not specifically well-known ports.'],
+explanation:'Well-known ports (0–1023) are reserved by IANA for standardized network services. HTTP uses port 80, HTTPS uses 443, FTP uses 21, and SSH uses 22 — all in this range.'},
+
+{id:'mc13',slide:12,difficulty:'Medium',text:'What is the correct 8-bit binary representation of the decimal value 192?',
+options:['11100000','10101000','11000000','11111111'],
+answer:2,
+why:['Incorrect. 11100000 = 128+64+32 = 224, which is the first value in the Class D multicast range, not 192.','Incorrect. 10101000 = 128+32+8 = 168, which is the second octet of the common private IP 192.168.x.x.','Correct. 11000000 = 128+64 = 192. The first two bits are 1, the remaining six are 0.','Incorrect. 11111111 = 128+64+32+16+8+4+2+1 = 255, the maximum 8-bit value used in subnet masks and broadcasts.'],
+explanation:'Converting 192 to binary: 192 ≥ 128 → 1 (64 remaining), 64 ≥ 64 → 1 (0 remaining), all remaining bits → 0. Result: 11000000. Verify: 128+64 = 192 ✓'},
+
+{id:'mc14',slide:5,difficulty:'Medium',text:'What technology does a router use to map multiple private IP addresses to a single public IP address for internet communication?',
+options:['DHCP (Dynamic Host Configuration Protocol)','NAT (Network Address Translation)','TCP (Transmission Control Protocol)','DNS (Domain Name System)'],
+answer:1,
+why:['Incorrect. DHCP assigns IP addresses to devices on a local network. It does not translate private addresses to public ones for internet traffic.','Correct. NAT (Network Address Translation) enables a router to map multiple devices with private IPs to a single public IP, allowing all devices on the LAN to share internet access.','Incorrect. TCP is a transport protocol for reliable data transmission. It operates at a different layer and does not perform address translation.','Incorrect. DNS translates human-readable domain names (like google.com) to IP addresses. It does not perform address translation between private and public IPs.'],
+explanation:'NAT (Network Address Translation) is performed by the router to map private internal IP addresses (e.g., 192.168.x.x) to the public IP for outbound internet traffic. Return packets are then routed back to the correct private device.'},
+
+{id:'mc15',slide:8,difficulty:'Medium',text:'How many usable host addresses can a single Class C network support?',
+options:['256','254','65,534','16,777,214'],
+answer:1,
+why:['Incorrect. 256 is the total number of address values in a Class C /24 block (2^8), but this includes the network address (.0) and broadcast address (.255) which cannot be assigned to hosts.','Correct. Class C has 8 host bits (2^8 = 256 total). Subtract 1 network address (all host bits = 0) and 1 broadcast address (all host bits = 1) = 254 usable host addresses.','Incorrect. 65,534 is the usable host count for Class B networks (16 host bits: 2^16 - 2 = 65,534).','Incorrect. Approximately 16,777,214 is the usable host count for Class A networks (24 host bits: 2^24 - 2 ≈ 16.7 million).'],
+explanation:'Class C has 8 host bits. Total addresses = 2^8 = 256. Subtract network address (x.x.x.0) and broadcast address (x.x.x.255) → 256 - 2 = 254 usable host addresses per network.'},
+
+{id:'mc16',slide:8,difficulty:'Easy',text:'Which IP address class is designated exclusively for multicasting?',
+options:['Class B (128–191)','Class C (192–223)','Class D (224–239)','Class E (240–254)'],
+answer:2,
+why:['Incorrect. Class B (128–191) is used for medium-to-large unicast networks with up to 65,534 hosts per network.','Incorrect. Class C (192–223) is used for small unicast networks with up to 254 hosts per network.','Correct. Class D (224–239) is reserved exclusively for IP multicast group addresses, enabling data to be sent to multiple subscribed receivers simultaneously.','Incorrect. Class E (240–254) is reserved for experimental purposes and not used in standard networking.'],
+explanation:'Class D addresses (first octet 224–239) are multicast addresses. A device can subscribe to a multicast group and receive all traffic sent to that group address — useful for streaming, video conferencing, and routing protocols.'},
+
+{id:'mc17',slide:16,difficulty:'Medium',text:'In TCP connection establishment, what is the "passive open" state?',
+options:['The client sending a SYN message to request a connection','The server listening and waiting for connection requests without initiating one','The server reducing data transmission speed due to network congestion','The connection being fully established with data transfer in progress'],
+answer:1,
+why:['Incorrect. Sending a SYN message is the "active open" — the client initiates this to begin the connection. Passive open is the opposite.','Correct. Passive open means the server process is in a listening, ready-to-accept state — waiting for incoming connection requests without initiating any itself.','Incorrect. Reducing transmission speed in response to congestion describes TCP flow/congestion control, which occurs during data transfer, not during connection establishment.','Incorrect. A fully established connection with data transfer occurs after the three-way handshake completes, not during passive open.'],
+explanation:'In TCP, the server enters "passive open" — it listens for incoming connections without initiating them. The client must perform an "active open" (send a SYN) to begin the three-way handshake. The server then allocates resources to accept it.'},
+
+{id:'mc18',slide:12,difficulty:'Easy',text:'What decimal value does the 8-bit binary number 11111111 represent?',
+options:['254','255','256','128'],
+answer:1,
+why:['Incorrect. 254 is represented as 11111110 — all bits set to 1 except the last (ones) bit. All eight 1s gives 255, not 254.','Correct. 11111111 = 128+64+32+16+8+4+2+1 = 255. This is the maximum value an 8-bit octet can hold and appears in subnet masks (255.255.255.0) and broadcast addresses.','Incorrect. 256 would require 9 bits (100000000 in binary). The range of an 8-bit value is 0–255, making 256 impossible to represent in 8 bits.','Incorrect. 128 = 10000000 — only the most significant (leftmost) bit is 1; all others are 0.'],
+explanation:'11111111 in binary: sum all bit positions — 128+64+32+16+8+4+2+1 = 255. This is the maximum 8-bit value and commonly appears as the network octets in subnet masks (e.g., 255.255.255.0).'},
+
+{id:'mc19',slide:10,difficulty:'Easy',text:'In IPv6 notation, what character separates the eight groups of hexadecimal digits?',
+options:['Dot (.)','Slash (/)','Colon (:)','Dash (-)'],
+answer:2,
+why:['Incorrect. Dots (.) separate the four decimal octets in IPv4 dotted decimal notation, not IPv6 groups.','Incorrect. A slash (/) is used in CIDR notation to indicate prefix length (e.g., 192.168.1.0/24). It is not used to separate IPv6 groups.','Correct. IPv6 uses colons (:) to separate its eight 16-bit groups written in hexadecimal. Example: 2001:0DC8:E004:0001:0000:0000:0000:F00A.','Incorrect. Dashes are not used in standard IPv4 or IPv6 address notation.'],
+explanation:'IPv6 uses colons (:) as separators between its eight 16-bit hexadecimal groups. Example: 2001:0DC8:E004:0001:0000:0000:0000:F00A. Consecutive all-zero groups can be shortened with :: (used once per address).'},
+
+{id:'mc20',slide:7,difficulty:'Medium',text:'What key limitation of IPv4 was the primary driver for developing IPv6?',
+options:['IPv4 was too slow to support modern high-speed networks','IPv4 lacked support for wireless and mobile networking devices','IPv4 did not support packet routing between different networks','IPv4 address exhaustion — its 32-bit space was insufficient for the growing internet'],
+answer:3,
+why:['Incorrect. IPv4 speed limitations are not an inherent protocol constraint. Network speed is determined by physical infrastructure, hardware, and higher-layer protocols.','Incorrect. IPv4 fully supports wireless and mobile devices. Wireless is a physical/data link layer concern — independent of the IP version.','Incorrect. IPv4 fully supports routing between different networks. Routing is a fundamental function of IP itself.','Correct. IPv4\'s 32-bit address space supports approximately 4.3 billion unique addresses. With billions of internet-connected devices globally, this space was exhausted, necessitating IPv6\'s vastly larger 128-bit address space.'],
+explanation:'IPv4 exhaustion: the ~4.3 billion addresses (2^32) were insufficient for the explosion of internet-connected devices. IPv6 was developed with 128-bit addressing (2^128 ≈ 3.4 × 10^38 addresses), providing effectively unlimited address space.'}
+],
+
+tf:[
+{id:'tf1',slide:9,difficulty:'Easy',text:'IPv4 addresses are 32 bits long, divided into four 8-bit octets expressed in dotted decimal notation.',answer:true,
+explanation:'TRUE. IPv4 addresses are 32 bits, split into four 8-bit octets. Each octet ranges from 0 to 255. Example: 192.168.100.10 = 11000000.10101000.01100100.00001010 in binary.'},
+{id:'tf2',slide:10,difficulty:'Easy',text:'Both IPv4 and IPv6 use 128-bit addresses.',answer:false,
+explanation:'FALSE. Only IPv6 uses 128-bit addressing. IPv4 uses 32-bit addresses, which is exactly why IPv6 was developed — to overcome IPv4\'s address exhaustion. IPv4: 32 bits; IPv6: 128 bits.'},
+{id:'tf3',slide:14,difficulty:'Easy',text:'TCP is a connection-oriented protocol — a connection must be established via the three-way handshake before data can be exchanged.',answer:true,
+explanation:'TRUE. TCP is connection-oriented. Before data transfer, both ends must complete the three-way handshake (SYN → SYN-ACK → ACK) to establish a synchronized, reliable connection.'},
+{id:'tf4',slide:8,difficulty:'Easy',text:'Class D IP addresses (first octet range 224–239) are reserved exclusively for IP multicasting.',answer:true,
+explanation:'TRUE. Class D (224–239) is the multicast address range. Multicast allows data to be sent to a group of devices simultaneously without individual unicast connections to each.'},
+{id:'tf5',slide:13,difficulty:'Easy',text:'The default subnet mask for Class B networks is 255.255.0.0.',answer:true,
+explanation:'TRUE. Class B uses 16 network bits and 16 host bits. Default mask: 255.255.0.0 (11111111.11111111.00000000.00000000). This supports 2^16 - 2 = 65,534 usable hosts per network.'},
+{id:'tf6',slide:5,difficulty:'Easy',text:'A private IP address can be accessed directly from the internet without any address translation.',answer:false,
+explanation:'FALSE. Private IP addresses (e.g., 192.168.x.x, 10.x.x.x, 172.16–31.x.x) are not routable on the internet. A router uses NAT (Network Address Translation) to map them to a public IP for internet communication.'},
+{id:'tf7',slide:18,difficulty:'Easy',text:'The TCP three-way handshake sequence is: SYN → SYN-ACK → ACK.',answer:true,
+explanation:'TRUE. The three-way handshake: (1) Client sends SYN with its ISN, (2) Server replies with SYN-ACK (ACK = client ISN+1, plus server\'s own ISN), (3) Client sends ACK (ACK = server ISN+1). Connection established.'},
+{id:'tf8',slide:10,difficulty:'Medium',text:'An IPv6 address consists of eight groups of 16 bits each, totaling 128 bits, written in hexadecimal.',answer:true,
+explanation:'TRUE. IPv6 = 8 groups × 16 bits = 128 bits total. Each group is expressed as 4 hexadecimal digits (0–9, A–F), separated by colons. Example: 2001:0DC8:E004:0001:0000:0000:0000:F00A.'},
+{id:'tf9',slide:12,difficulty:'Medium',text:'The binary value 11111111 equals 254 in decimal.',answer:false,
+explanation:'FALSE. 11111111 in binary equals 255 in decimal (128+64+32+16+8+4+2+1 = 255). The value 254 is represented as 11111110 — all ones except the last (ones) bit.'},
+{id:'tf10',slide:14,difficulty:'Easy',text:'Well-known port numbers (0–1023) are reserved by IANA for standard network services.',answer:true,
+explanation:'TRUE. Well-known ports (0–1023) are assigned to standardized services: HTTP (80), HTTPS (443), FTP (21), SSH (22), DNS (53), SMTP (25). These assignments are managed by the Internet Assigned Numbers Authority (IANA).'}
+],
+
+enumeration:[
+{id:'enum1',slide:4,difficulty:'Medium',ordered:false,
+text:'List the FOUR types of IP addresses discussed in the lesson. (Any order accepted)',
+answers:['Public IP Address','Private IP Address','Static IP Address','Dynamic IP Address'],
+accepted:[['public','public ip','public ip address','public address'],['private','private ip','private ip address','private address'],['static','static ip','static ip address','static address'],['dynamic','dynamic ip','dynamic ip address','dynamic address']],
+explanation:'The four types of IP addresses: (1) Public IP — external-facing, visible on the internet, assigned to the router by ISP; (2) Private IP — internal-facing, assigned within a LAN; (3) Static IP — manually configured, does not change between sessions; (4) Dynamic IP — automatically assigned by DHCP, may change per session.'},
+
+{id:'enum2',slide:18,difficulty:'Medium',ordered:true,
+text:'List the THREE steps of the TCP three-way handshake in the correct sequential order.',
+answers:['SYN','SYN-ACK','ACK'],
+accepted:[['syn','synchronize','synchronization','tcp syn'],['syn-ack','synack','synchronize-acknowledge','syn ack','synchronization acknowledge'],['ack','acknowledge','acknowledgment','tcp ack']],
+explanation:'TCP Three-Way Handshake sequence: (1) SYN — Client sends Synchronize segment with its Initial Sequence Number (ISN) to request connection; (2) SYN-ACK — Server acknowledges client\'s ISN (ACK=ISN+1) and sends its own ISN; (3) ACK — Client acknowledges server\'s ISN (ACK=server ISN+1). Connection is now established.'},
+
+{id:'enum3',slide:14,difficulty:'Medium',ordered:false,
+text:'List FIVE key characteristics of TCP mentioned in the lesson. (Any order accepted)',
+answers:['Reliability','Ordering','Flow Control','Error Checking','Full-Duplex'],
+accepted:[['reliability','reliable','guaranteed delivery'],['ordering','order','sequencing','sequence numbering'],['flow control','flow','sliding window'],['error checking','error detection','checksum','checksums'],['full-duplex','full duplex','duplex','bidirectional']],
+explanation:'TCP\'s five key characteristics: (1) Reliability — guarantees delivery via ACKs and retransmission of lost segments; (2) Ordering — sequence numbers ensure data is reassembled correctly; (3) Flow Control — sliding window prevents receiver overflow; (4) Error Checking — checksums detect corrupted segments; (5) Full-Duplex — simultaneous bidirectional data transfer.'}
+],
+
+identification:[
+{id:'id1',slide:6,difficulty:'Easy',text:'This protocol automates the assignment of IP addresses and network configuration parameters to devices when they connect to a network.',answer:'DHCP',accepted:['dhcp','dynamic host configuration protocol'],
+explanation:'DHCP (Dynamic Host Configuration Protocol) automatically assigns IP addresses, subnet masks, default gateways, and DNS server addresses to devices. When you connect to Wi-Fi, DHCP is what gives your device its IP address.'},
+{id:'id2',slide:7,difficulty:'Easy',text:'This version of the Internet Protocol uses 32-bit addresses in dotted decimal notation and supports approximately 4.3 billion unique addresses.',answer:'IPv4',accepted:['ipv4','ip version 4','internet protocol version 4','ip v4'],
+explanation:'IPv4 (Internet Protocol version 4) uses 32-bit addresses. Its address space limitation (~4.3 billion) led to the development of IPv6. IPv4 remains the most widely deployed IP version today.'},
+{id:'id3',slide:10,difficulty:'Easy',text:'This version of IP was developed to solve address exhaustion and uses 128-bit addresses written in eight groups of hexadecimal digits separated by colons.',answer:'IPv6',accepted:['ipv6','ip version 6','internet protocol version 6','ip v6'],
+explanation:'IPv6 (Internet Protocol version 6) uses 128-bit addresses providing ~3.4 × 10^38 unique addresses. It also includes built-in IPsec support, a simplified header format, and eliminates the need for NAT.'},
+{id:'id4',slide:11,difficulty:'Medium',text:'This 32-bit number, written in dotted decimal notation, determines which portion of an IP address identifies the network and which identifies the host device.',answer:'Subnet Mask',accepted:['subnet mask','subnetmask','network mask','subnet'],
+explanation:'A subnet mask uses 1s to mark network bits and 0s to mark host bits. ANDing an IP address with its subnet mask produces the network address, allowing routers to determine if two devices are on the same network.'},
+{id:'id5',slide:12,difficulty:'Medium',text:'Express the decimal value 168 as an 8-bit binary number.',answer:'10101000',accepted:['10101000'],
+explanation:'168 to binary: 168≥128→1 (40 left), 40<64→0, 40≥32→1 (8 left), 8<16→0, 8≥8→1 (0 left), then three 0s. Result: 10101000. Verify: 128+32+8 = 168 ✓'},
+{id:'id6',slide:18,difficulty:'Easy',text:'This is the first message sent by the client in the TCP three-way handshake — it contains the client\'s Initial Sequence Number and requests a connection with the server.',answer:'SYN',accepted:['syn','synchronize','synchronization','tcp syn','synchronization segment'],
+explanation:'SYN (Synchronize) is Step 1 of the TCP handshake. The client sends a SYN segment with a randomly chosen Initial Sequence Number (ISN). This initiates the "active open" and signals the server to prepare for a connection.'},
+{id:'id7',slide:6,difficulty:'Easy',text:'This type of IP address is manually configured, does not change automatically between sessions, and is ideal for servers and network infrastructure that must be consistently reachable.',answer:'Static IP Address',accepted:['static','static ip','static ip address','static address','static ip addr'],
+explanation:'A static IP address is manually assigned and fixed — it never changes automatically. Web servers, email servers, VoIP systems, and routers typically use static IPs to remain consistently reachable.'},
+{id:'id8',slide:14,difficulty:'Medium',text:'This TCP characteristic uses a sliding window mechanism to manage the rate of data transmission and prevent the receiver from being overwhelmed.',answer:'Flow Control',accepted:['flow control','flow','sliding window','tcp flow control'],
+explanation:'Flow control is a TCP mechanism where the receiver advertises its available buffer space (window size). The sender limits data transmission to this window size, preventing the receiver from being overwhelmed while maximizing throughput.'},
+{id:'id9',slide:12,difficulty:'Easy',text:'What is the standard IPv4 address assigned to the loopback interface, used to refer to the local device itself (localhost)?',answer:'127.0.0.1',accepted:['127.0.0.1','loopback address','localhost'],
+explanation:'127.0.0.1 is the loopback address — it always refers to the local machine. Traffic sent to 127.0.0.1 is routed back to the sending device without going to any physical network interface. Commonly used for testing network applications locally.'},
+{id:'id10',slide:5,difficulty:'Easy',text:'This is the type of IP address assigned to the outermost device (typically the router) that connects a home or business local network to an Internet Service Provider.',answer:'Public IP Address',accepted:['public','public ip','public ip address','public address','external ip','external ip address'],
+explanation:'A public IP address is the external-facing address assigned by the ISP to the router. All devices on the LAN share this single public IP when communicating with the internet (via NAT). It is globally unique and routable on the internet.'}
+],
+
+situational:[
+{id:'sit1',slide:6,difficulty:'Medium',text:'A small company operates a web server that must always be reachable at the same address by external customers. What type of IP address should be assigned to this server?',
+options:['Dynamic IP Address — automatically assigned, may change each session','Static IP Address — manually configured, remains constant indefinitely','Private IP Address — assigned by the local router for internal use','Class D IP Address — reserved for multicasting to groups of devices'],
+answer:1,
+why:['Incorrect. A dynamic IP changes with each network session. If a web server\'s IP changed, DNS records would become stale and customers could not reliably reach the server, making dynamic IP impractical for public-facing servers.','Correct. A static IP is manually configured and never changes automatically, ensuring the web server always has the same address. DNS records point to this fixed IP, allowing customers to reach it consistently at all times.','Incorrect. A private IP address is not directly accessible from the internet. External customers could not reach the server without complex NAT configuration, and even then, the private IP itself is not the reachable address.','Incorrect. Class D addresses (224–239) are reserved for IP multicast groups — sending data to subscribed receivers simultaneously. They cannot be assigned to individual server hosts.'],
+explanation:'Web servers require static IPs because they must be consistently reachable. Dynamic IPs change between sessions, making them unsuitable for servers. Static IPs are paired with DNS records so clients always connect to the correct address.'},
+
+{id:'sit2',slide:6,difficulty:'Easy',text:'Every morning when you connect your laptop to the school Wi-Fi, it receives a different IP address automatically without any manual configuration. What is responsible for this?',
+options:['DNS (Domain Name System) — translates domain names to IP addresses','NAT (Network Address Translation) — maps private IPs to a public IP','DHCP (Dynamic Host Configuration Protocol) — automatically assigns IPs from a pool','TCP (Transmission Control Protocol) — establishes reliable connections'],
+answer:2,
+why:['Incorrect. DNS translates human-readable domain names (like school.edu) to IP addresses. It does not assign IP addresses to local devices connecting to a network.','Incorrect. NAT maps private IPs to a public IP for internet communication. It does not assign IPs to new devices connecting to the local network.','Correct. DHCP automatically assigns IP addresses from a pool each time a device connects. Since the pool cycles and multiple devices share it, your laptop may get a different available IP each morning.','Incorrect. TCP is a transport protocol that manages reliable data transmission between connected endpoints. It has no role in assigning IP addresses to network devices.'],
+explanation:'DHCP assigns IP addresses dynamically from a pool when a device connects. Each session, DHCP may assign a different available address from the pool, which is why your laptop\'s IP might differ each morning.'},
+
+{id:'sit3',slide:11,difficulty:'Medium',text:'Two devices have IP addresses 192.168.1.5 and 192.168.1.12, both with subnet mask 255.255.255.0. Are these devices on the same network?',
+options:['No — different last octets (5 vs 12) indicate they are on different networks','Yes — ANDing both IPs with the mask produces the same network address: 192.168.1.0','Cannot be determined without knowing the IPv6 address','No — Class C networks cannot accommodate two different host addresses'],
+answer:1,
+why:['Incorrect. Different last octets simply mean different host addresses within the same network. The last octet is the host portion when the mask is /24 (255.255.255.0). Only the network portion (first 24 bits) determines which network the device is on.','Correct. Apply AND: 192.168.1.5 AND 255.255.255.0 = 192.168.1.0; 192.168.1.12 AND 255.255.255.0 = 192.168.1.0. Both yield the same network address → same network. They can communicate directly without a router.','Incorrect. This determination is based on IPv4 subnetting rules alone. IPv6 addressing is irrelevant for analyzing IPv4 addresses.','Incorrect. Class C networks support up to 254 usable hosts (2^8 - 2 = 254). Having multiple devices with different host IDs (5 and 12) on the same network is completely normal and expected.'],
+explanation:'To determine network membership, AND each IP with the subnet mask: both 192.168.1.5 and 192.168.1.12 with mask 255.255.255.0 produce 192.168.1.0. Same network address → same network. They can communicate directly.'},
+
+{id:'sit4',slide:18,difficulty:'Hard',text:'A TCP client sends a SYN segment with an Initial Sequence Number (ISN) of 5000. The server responds with a SYN-ACK. What ACK number should the server\'s SYN-ACK contain?',
+options:['ACK = 5000 and the server\'s own ISN','ACK = 5001 and the server\'s own ISN','ACK = 5002 and no ISN required','ACK = 5000 with no ISN since only the client needs one'],
+answer:1,
+why:['Incorrect. An ACK of 5000 would mean the server has not yet received the SYN (it acknowledges up to but not including byte 5000). The correct ACK must be ISN + 1 = 5001 to confirm receipt of the SYN.','Correct. The server\'s SYN-ACK must contain ACK = client ISN + 1 = 5001 (confirming receipt of the SYN) AND the server\'s own ISN (for the client to acknowledge in step 3, establishing bidirectional synchronization).','Incorrect. ACK = 5002 is wrong (should be ISN+1 = 5001). Additionally, the server must include its own ISN — both sides need to synchronize their sequence numbers for full-duplex communication.','Incorrect. Both client and server need ISNs for full-duplex TCP communication. The server\'s ISN (sent in the SYN-ACK) allows the client to track the server-to-client data stream.'],
+explanation:'TCP handshake math: the SYN-ACK contains ACK = received ISN + 1 (acknowledging the SYN byte). For ISN=5000, ACK=5001. The +1 means "I received everything up to 5000; I expect byte 5001 next." The server also includes its own ISN.'},
+
+{id:'sit5',slide:8,difficulty:'Medium',text:'A small office has 80 employees, each needing a unique IP address on the local network. Which IP address class is most appropriate and efficient?',
+options:['Class A — provides approximately 16.7 million host addresses per network','Class B — provides up to 65,534 host addresses per network','Class C — provides up to 254 host addresses per network','Class D — multicast range reserved for group addressing'],
+answer:2,
+why:['Incorrect. Class A supports ~16.7 million hosts — an enormous waste of address space for just 80 employees. Such a large block would also be expensive and unnecessary.','Incorrect. Class B supports 65,534 hosts — technically sufficient, but massively over-provisioned for 80 devices. Class C is more efficient for this use case.','Correct. Class C supports 254 usable hosts per network — enough for 80 employees plus future growth, without wasting the huge address blocks of Class A or B. It is the most efficient and appropriate choice.','Incorrect. Class D (224–239) is reserved for multicast group addresses. Individual host devices cannot be assigned Class D addresses.'],
+explanation:'Class C (254 usable hosts) comfortably fits 80 employees with room for growth, making it the most efficient choice. Class A or B would waste hundreds or thousands of addresses unnecessarily.'},
+
+{id:'sit6',slide:8,difficulty:'Medium',text:'A network administrator needs to simultaneously stream live video to 300 devices without creating individual connections to each one. What type of IP destination address is appropriate?',
+options:['Class A — for large networks with millions of hosts','Class B — for medium networks with tens of thousands of hosts','Class C — for small networks with fewer than 255 hosts','Class D — reserved for IP multicast groups'],
+answer:3,
+why:['Incorrect. Class A addresses are for unicast host addressing in large networks, not for simultaneous multi-device streaming without individual connections.','Incorrect. Class B addresses are for unicast host addressing in medium networks. Like Class A, they do not provide multicast functionality.','Incorrect. Class C addresses are for unicast host addressing in small networks with fewer hosts. They cannot address multiple receivers simultaneously in the multicast sense.','Correct. Class D (224–239) are multicast addresses. Devices subscribe to a multicast group, and a single packet stream sent to the group address is delivered to all subscribers simultaneously — perfect for live video streaming to many devices.'],
+explanation:'IP multicast (Class D, 224–239) allows a single stream to reach multiple subscribed receivers simultaneously. This is far more efficient than creating 300 individual unicast streams, especially for live video where all receivers see the same content.'},
+
+{id:'sit7',slide:14,difficulty:'Hard',text:'During a large file transfer using TCP, one data segment is lost in transit due to network congestion. What does TCP automatically do?',
+options:['Terminates the entire connection and requires a full three-way handshake to restart the file transfer','Switches the connection to UDP to more quickly retransmit the lost segment','Retransmits only the specific missing segment after the retransmission timeout expires','Alerts the application layer and waits for the user to manually request the missing data'],
+answer:2,
+why:['Incorrect. TCP does not terminate the entire connection for a single lost segment. TCP\'s reliability mechanism retransmits only the missing data without restarting the session or requiring a new handshake.','Incorrect. TCP and UDP are separate, independent protocols. An established TCP connection cannot switch to UDP mid-transfer. More importantly, UDP provides no reliability guarantees and would not automatically retransmit lost data.','Correct. TCP uses sequence numbers and acknowledgments to detect missing segments. If an ACK is not received within the retransmission timeout (RTO), TCP automatically retransmits only the missing segment — transparent to the application and user.','Incorrect. TCP operates below the application layer and handles retransmission automatically at the transport layer. No user intervention is required or expected.'],
+explanation:'TCP reliability: each segment has a sequence number. The receiver ACKs received segments. If no ACK arrives within the RTO for a segment, TCP retransmits it automatically. This process is transparent to the user — the application simply waits for complete delivery.'},
+
+{id:'sit8',slide:5,difficulty:'Medium',text:'A home device has private IP address 192.168.0.10. When it accesses a website, the router replaces this with the public IP before forwarding to the internet. What is this process called?',
+options:['DHCP — assigns IP addresses to devices on the network','Subnetting — divides an IP address space into smaller networks','NAT (Network Address Translation) — maps private IPs to the public IP','The TCP Three-Way Handshake — establishes the connection to the website'],
+answer:2,
+why:['Incorrect. DHCP assigns the private IP (192.168.0.10) to the device in the first place. It does not translate addresses for outbound internet traffic.','Incorrect. Subnetting is the technique of dividing an IP address block into smaller subnetworks using subnet masks. It does not translate private addresses to public ones.','Correct. NAT (Network Address Translation) is performed by the router. It replaces the private source IP (192.168.0.10) with the public IP for outbound packets, and translates return traffic back to the private device — allowing multiple devices to share one public IP.','Incorrect. The three-way handshake is a TCP process for establishing a connection to the web server. It happens at the transport layer and is separate from the IP address translation process at the network layer.'],
+explanation:'NAT is the process by which a router substitutes a device\'s private IP with the router\'s public IP for internet-bound traffic. Return traffic is translated back to the correct private device using a NAT table.'},
+
+{id:'sit9',slide:14,difficulty:'Easy',text:'A developer is setting up a web server that should serve standard unencrypted HTTP pages. On which port number must the server be configured to listen?',
+options:['Port 443 — used for HTTPS (HTTP over TLS/SSL encryption)','Port 21 — the control port for FTP file transfers','Port 80 — the well-known port for HTTP web traffic','Port 25 — used for SMTP email message transfer'],
+answer:2,
+why:['Incorrect. Port 443 is for HTTPS — HTTP secured with TLS/SSL encryption. The scenario specifies unencrypted HTTP, which requires port 80.','Incorrect. Port 21 is the control port for FTP (File Transfer Protocol). It is used for transferring files, not serving web pages.','Correct. Port 80 is the well-known port for HTTP (HyperText Transfer Protocol). All standard unencrypted web traffic uses port 80. Browsers automatically use port 80 when no port is specified in an HTTP URL.','Incorrect. Port 25 is used for SMTP (Simple Mail Transfer Protocol) for sending email between mail servers, not for web traffic.'],
+explanation:'HTTP uses well-known port 80. For encrypted web traffic, HTTPS uses port 443. Both are in the well-known port range (0–1023), reserved by IANA for standardized services. Web browsers automatically use port 80 for http:// URLs.'},
+
+{id:'sit10',slide:12,difficulty:'Hard',text:'A network analyst captures a packet with the binary source address: 11000000.10101000.01100100.00001010. What is the correct dotted decimal representation of this IP address?',
+options:['192.168.100.10','192.168.10.100','128.88.50.10','11000000.168.100.10'],
+answer:0,
+why:['Correct. Convert each octet: 11000000 = 128+64 = 192; 10101000 = 128+32+8 = 168; 01100100 = 64+32+4 = 100; 00001010 = 8+2 = 10. Result: 192.168.100.10.','Incorrect. This would require the third octet to be 10 (00001010) and the fourth to be 100 (01100100) — the last two octets are swapped. The actual third octet 01100100 = 100, not 10.','Incorrect. The first octet 11000000 = 128+64 = 192, not 128. The second 10101000 = 128+32+8 = 168, not 88. This is entirely incorrect.','Incorrect. Binary values must be fully converted to decimal. The first octet 11000000 = 192 in decimal — it should not remain as a binary value in the dotted decimal representation.'],
+explanation:'Binary to decimal conversion: 11000000 = 128+64 = 192; 10101000 = 128+32+8 = 168; 01100100 = 64+32+4 = 100; 00001010 = 8+2 = 10. Full address: 192.168.100.10. This is the same example from the reviewer.'}
+],
+
+computational:[
+{id:'comp1',slide:12,difficulty:'Medium',text:'Convert the decimal value 10 to its 8-bit binary equivalent.',
+answer:'00001010',accepted:['00001010','1010'],
+steps:'10<128→0 | 10<64→0 | 10<32→0 | 10<16→0 | 10≥8→1 (2 left) | 2<4→0 | 2≥2→1 (0 left) | 0<1→0 = 00001010',
+explanation:'Decimal 10 to binary: bits are 0,0,0,0 (for 128,64,32,16) then 1 for 8 (10-8=2), 0 for 4, 1 for 2 (2-2=0), 0 for 1. Result: 00001010. Verify: 8+2 = 10 ✓'},
+{id:'comp2',slide:12,difficulty:'Medium',text:'Convert the binary value 10101000 to its decimal equivalent.',
+answer:'168',accepted:['168'],
+steps:'1×128 + 0×64 + 1×32 + 0×16 + 1×8 + 0×4 + 0×2 + 0×1 = 128+32+8',
+explanation:'Binary 10101000 to decimal: positions with 1 are bits 7 (128), 5 (32), and 3 (8). Sum: 128+32+8 = 168. This is the second octet of the common IP 192.168.x.x.'},
+{id:'comp3',slide:12,difficulty:'Medium',text:'IP address 192.168.100.10 has subnet mask 255.255.255.0. What is the network address? (Dotted decimal)',
+answer:'192.168.100.0',accepted:['192.168.100.0'],
+steps:'AND each octet: 192 AND 255=192 | 168 AND 255=168 | 100 AND 255=100 | 10 AND 0=0',
+explanation:'Network address via AND: 192 AND 255=192 (11000000 AND 11111111=11000000); 168 AND 255=168; 100 AND 255=100; 10 AND 0=0 (00001010 AND 00000000=00000000). Network: 192.168.100.0. The host portion becomes all zeros.'},
+{id:'comp4',slide:12,difficulty:'Hard',text:'Convert the decimal value 100 to its 8-bit binary equivalent.',
+answer:'01100100',accepted:['01100100','1100100'],
+steps:'100<128→0 | 100≥64→1 (36 left) | 36≥32→1 (4 left) | 4<16→0 | 4<8→0 | 4≥4→1 (0 left) | 0<2→0 | 0<1→0 = 01100100',
+explanation:'Decimal 100 to binary: 0 (128), 1 for 64 (100-64=36), 1 for 32 (36-32=4), 0,0, 1 for 4 (4-4=0), 0, 0. Result: 01100100. Verify: 64+32+4 = 100 ✓. This is the third octet of 192.168.100.10.'},
+{id:'comp5',slide:8,difficulty:'Hard',text:'How many usable host addresses are available in a single Class B network? (Enter a number)',
+answer:'65534',accepted:['65534','65,534','65534 hosts','65,534 hosts'],
+steps:'Class B host bits = 16. Total = 2^16 = 65,536. Usable = 65,536 - 2 = 65,534',
+explanation:'Class B has 16 host bits (mask 255.255.0.0). Total addresses = 2^16 = 65,536. Subtract: 1 network address (all host bits=0) + 1 broadcast (all host bits=1) = 65,534 usable host addresses.'}
+],
+
+acronyms:[
+{id:'acr1',slide:14,difficulty:'Easy',text:'What does TCP stand for?',answer:'Transmission Control Protocol',accepted:['transmission control protocol'],
+explanation:'TCP — Transmission Control Protocol. A connection-oriented, reliable transport layer protocol that ensures ordered, error-checked delivery of data between applications. One of the two core protocols of the internet (the other being IP).'},
+{id:'acr2',slide:6,difficulty:'Easy',text:'What does DHCP stand for?',answer:'Dynamic Host Configuration Protocol',accepted:['dynamic host configuration protocol'],
+explanation:'DHCP — Dynamic Host Configuration Protocol. Automates the assignment of IP addresses, subnet masks, gateways, and DNS server addresses to devices on a network. Eliminates the need for manual IP configuration on each device.'},
+{id:'acr3',slide:5,difficulty:'Easy',text:'What does ISP stand for?',answer:'Internet Service Provider',accepted:['internet service provider'],
+explanation:'ISP — Internet Service Provider. A company that provides internet connectivity to individuals and organizations. ISPs assign public IP addresses to their customers\' routers. Examples in the Philippines: PLDT, Globe, Converge, Sky.'},
+{id:'acr4',slide:5,difficulty:'Medium',text:'What does NAT stand for?',answer:'Network Address Translation',accepted:['network address translation'],
+explanation:'NAT — Network Address Translation. A router function that maps multiple private IP addresses (e.g., 192.168.x.x) to a single public IP for internet communication. Enables IP address conservation and adds a layer of privacy by hiding internal network structure.'},
+{id:'acr5',slide:18,difficulty:'Medium',text:'In TCP\'s three-way handshake, what does ISN stand for?',answer:'Initial Sequence Number',accepted:['initial sequence number'],
+explanation:'ISN — Initial Sequence Number. A randomly generated number chosen by each side (client and server) at the start of a TCP connection. Sequence numbers track which bytes have been sent and received, enabling TCP to detect missing data and ensure correct ordering.'}
+]
+};
+
+// ─────────────────────────────────────────────────
+//  STATE & CONFIG
+// ─────────────────────────────────────────────────
+const TOTAL_TIME = 1200; // 20 min
+let timeLeft = TOTAL_TIME;
+let timerInterval = null;
+let submitted = false;
+let darkMode = false;
+let navOpen = false;
+
+let allQuestions = []; // flat array of rendered question objects
+const answers = {};   // qid -> answer (index for mc/sit/tf bool, string for text, array for enum)
+const flags = new Set();
+
+// ─────────────────────────────────────────────────
+//  SHUFFLE UTILS
+// ─────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleMC(q) {
+  const pairs = q.options.map((opt, i) => ({ opt, why: q.why[i], correct: i === q.answer }));
+  const shuffled = shuffle(pairs);
+  return {
+    ...q,
+    options: shuffled.map(p => p.opt),
+    why: shuffled.map(p => p.why),
+    answer: shuffled.findIndex(p => p.correct),
+    origOptions: q.options,
+    origWhy: q.why,
+    origAnswer: q.answer
+  };
+}
+
+// ─────────────────────────────────────────────────
+//  INIT EXAM
+// ─────────────────────────────────────────────────
+function initExam() {
+  // Build flat question list with section tags
+  allQuestions = [];
+  let globalNum = 1;
+
+  const sections = [
+    { key: 'mc',            label: 'Multiple Choice',   icon: '🔘', color: '#3b82f6' },
+    { key: 'tf',            label: 'True or False',     icon: '✅', color: '#10b981' },
+    { key: 'enumeration',   label: 'Enumeration',       icon: '📋', color: '#8b5cf6' },
+    { key: 'identification',label: 'Identification',    icon: '🔍', color: '#f59e0b' },
+    { key: 'situational',   label: 'Situational',       icon: '🌐', color: '#06b6d4' },
+    { key: 'computational', label: 'Computational',     icon: '🧮', color: '#ec4899' },
+    { key: 'acronyms',      label: 'Acronyms',          icon: '📖', color: '#f97316' }
+  ];
+
+  sections.forEach(sec => {
+    let qs = shuffle([...BANK[sec.key]]);
+    qs = qs.map(q => {
+      let processed = { ...q, section: sec.key, sectionLabel: sec.label, sectionColor: sec.color, sectionIcon: sec.icon, globalNum: globalNum++ };
+      if (sec.key === 'mc' || sec.key === 'situational') processed = shuffleMC(processed);
+      return processed;
+    });
+    allQuestions.push(...qs);
+  });
+
+  renderExam();
+  startTimer();
+  updateNav();
+  updateAnsweredCount();
+}
+
+// ─────────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────────
+function renderExam() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  const sections = [...new Set(allQuestions.map(q => q.section))];
+  sections.forEach(sec => {
+    const qs = allQuestions.filter(q => q.section === sec);
+    if (!qs.length) return;
+    const s = qs[0];
+
+    // Section header
+    const sh = document.createElement('div');
+    sh.className = 'section-header';
+    sh.innerHTML = `<div class="section-icon" style="background:${s.sectionColor}22;font-size:20px">${s.sectionIcon}</div>
+      <div class="section-title">${s.sectionLabel}</div>
+      <div class="section-count">${qs.length} item${qs.length>1?'s':''}</div>`;
+    container.appendChild(sh);
+
+    qs.forEach(q => {
+      container.appendChild(renderCard(q));
+    });
+  });
+}
+
+function renderCard(q) {
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.id = `card-${q.id}`;
+
+  const diffClass = q.difficulty;
+  card.innerHTML = `
+    <button class="flag-btn" id="flag-${q.id}" onclick="toggleFlag('${q.id}')" title="Flag question" aria-label="Flag question">🚩</button>
+    <div class="qcard-top">
+      <div class="qnum">#${q.globalNum}</div>
+      <div class="qtext">${q.text}</div>
+      <div class="qtags">
+        <span class="tag-diff ${diffClass}">${q.difficulty}</span>
+        <span class="tag-slide">Slide ${q.slide}</span>
+      </div>
+    </div>
+    <div id="options-${q.id}">${renderOptions(q)}</div>
+    <div class="correct-reveal" id="reveal-${q.id}"></div>
+    <div class="expl-box" id="expl-${q.id}"></div>`;
+  return card;
+}
+
+function renderOptions(q) {
+  const labels = ['A','B','C','D'];
+  if (q.section === 'mc' || q.section === 'situational') {
+    return `<div class="options-list">${q.options.map((opt,i)=>`
+      <div class="option-item" id="opt-${q.id}-${i}" onclick="selectMC('${q.id}',${i})">
+        <div class="radio-dot" id="rdot-${q.id}-${i}"></div>
+        <span class="option-label">${labels[i]}.</span>
+        <span class="option-text">${opt}</span>
+      </div>`).join('')}</div>`;
+  }
+  if (q.section === 'tf') {
+    return `<div class="tf-options">
+      <button class="tf-btn" id="tf-${q.id}-T" onclick="selectTF('${q.id}',true)">✓ True</button>
+      <button class="tf-btn" id="tf-${q.id}-F" onclick="selectTF('${q.id}',false)">✗ False</button>
+    </div>`;
+  }
+  if (q.section === 'enumeration') {
+    return `<div class="enum-fields">${q.answers.map((_,i)=>`
+      <div class="enum-field-row">
+        <span class="enum-field-num">${i+1}.</span>
+        <input class="text-answer-input" id="enum-${q.id}-${i}" placeholder="Answer ${i+1}..." oninput="saveEnum('${q.id}')">
+      </div>`).join('')}</div>`;
+  }
+  if (q.section === 'identification' || q.section === 'acronyms') {
+    return `<div class="text-answer-wrap"><input class="text-answer-input" id="text-${q.id}" placeholder="Type your answer..." oninput="saveText('${q.id}')"></div>`;
+  }
+  if (q.section === 'computational') {
+    return `<div class="text-answer-wrap">
+      <input class="text-answer-input" id="text-${q.id}" placeholder="Enter your answer..." oninput="saveText('${q.id}')">
+      <div class="comp-hint">Steps: ${q.steps}</div>
+    </div>`;
+  }
+  return '';
+}
+
+// ─────────────────────────────────────────────────
+//  ANSWER SELECTION
+// ─────────────────────────────────────────────────
+function selectMC(qid, idx) {
+  if (submitted) return;
+  const q = allQuestions.find(x => x.id === qid);
+  // Clear previous
+  if (answers[qid] !== undefined) {
+    const prev = document.getElementById(`opt-${qid}-${answers[qid]}`);
+    if (prev) prev.classList.remove('selected');
+  }
+  answers[qid] = idx;
+  const el = document.getElementById(`opt-${qid}-${idx}`);
+  if (el) el.classList.add('selected');
+  updateAnsweredCount();
+  updateNav();
+}
+
+function selectTF(qid, val) {
+  if (submitted) return;
+  answers[qid] = val;
+  document.getElementById(`tf-${qid}-T`).classList.toggle('selected', val === true);
+  document.getElementById(`tf-${qid}-F`).classList.toggle('selected', val === false);
+  updateAnsweredCount();
+  updateNav();
+}
+
+function saveEnum(qid) {
+  const q = allQuestions.find(x => x.id === qid);
+  const vals = q.answers.map((_,i) => {
+    const el = document.getElementById(`enum-${qid}-${i}`);
+    return el ? el.value.trim() : '';
+  });
+  answers[qid] = vals;
+  updateAnsweredCount();
+  updateNav();
+}
+
+function saveText(qid) {
+  const el = document.getElementById(`text-${qid}`);
+  if (el) { answers[qid] = el.value.trim(); }
+  updateAnsweredCount();
+  updateNav();
+}
+
+// ─────────────────────────────────────────────────
+//  FLAG
+// ─────────────────────────────────────────────────
+function toggleFlag(qid) {
+  const btn = document.getElementById(`flag-${qid}`);
+  const card = document.getElementById(`card-${qid}`);
+  if (flags.has(qid)) {
+    flags.delete(qid);
+    btn.classList.remove('active');
+    card.classList.remove('flagged');
+  } else {
+    flags.add(qid);
+    btn.classList.add('active');
+    card.classList.add('flagged');
+  }
+  updateNav();
+}
+
+// ─────────────────────────────────────────────────
+//  TIMER
+// ─────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = TOTAL_TIME;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+  const s = (timeLeft % 60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  const pct = (timeLeft / TOTAL_TIME) * 100;
+  document.getElementById('timerProgress').style.width = pct + '%';
+  const bar = document.getElementById('timerBar');
+  bar.classList.remove('warn','danger');
+  if (timeLeft <= 300) bar.classList.add('danger');
+  else if (timeLeft <= 360) bar.classList.add('warn');
+}
+
+// ─────────────────────────────────────────────────
+//  NAVIGATOR
+// ─────────────────────────────────────────────────
+function toggleNav() {
+  navOpen = !navOpen;
+  document.getElementById('navOverlay').classList.toggle('open', navOpen);
+  document.getElementById('navPanel').classList.toggle('open', navOpen);
+}
+
+function updateNav() {
+  const content = document.getElementById('navContent');
+  const sections = [...new Set(allQuestions.map(q => q.section))];
+  content.innerHTML = sections.map(sec => {
+    const qs = allQuestions.filter(q => q.section === sec);
+    const lbl = qs[0].sectionLabel;
+    return `<div class="nav-section-lbl">${lbl}</div>
+      <div class="nav-grid">${qs.map(q => {
+        let cls = 'nav-box';
+        if (submitted) {
+          const res = gradeQuestion(q);
+          if (answers[q.id] === undefined || (Array.isArray(answers[q.id]) && answers[q.id].every(x=>!x)) || answers[q.id] === '') cls += ' nav-skipped';
+          else if (res.correct) cls += ' nav-correct';
+          else cls += ' nav-wrong';
+        } else {
+          const hasAns = answers[q.id] !== undefined && answers[q.id] !== '' && !(Array.isArray(answers[q.id]) && answers[q.id].every(x=>!x));
+          if (flags.has(q.id)) cls += ' flagged';
+          else if (hasAns) cls += ' answered';
+        }
+        return `<div class="${cls}" onclick="scrollToQ('${q.id}')">${q.globalNum}</div>`;
+      }).join('')}</div>`;
+  }).join('');
+}
+
+function scrollToQ(qid) {
+  const el = document.getElementById(`card-${qid}`);
+  if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+  if (navOpen) toggleNav();
+}
+
+// ─────────────────────────────────────────────────
+//  ANSWERED COUNT
+// ─────────────────────────────────────────────────
+function updateAnsweredCount() {
+  const answered = allQuestions.filter(q => {
+    const a = answers[q.id];
+    if (a === undefined) return false;
+    if (a === '') return false;
+    if (Array.isArray(a)) return a.some(x => x && x.trim());
+    return true;
+  }).length;
+  document.getElementById('answeredCount').textContent = `${answered} / ${allQuestions.length}`;
+}
+
+// ─────────────────────────────────────────────────
+//  SUBMIT MODAL
+// ─────────────────────────────────────────────────
+function openSubmitModal() {
+  if (submitted) return;
+  const unanswered = allQuestions.filter(q => {
+    const a = answers[q.id];
+    if (a === undefined || a === '') return true;
+    if (Array.isArray(a)) return !a.some(x => x && x.trim());
+    return false;
+  }).length;
+  const icon = document.getElementById('modalIcon');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  if (unanswered > 0) {
+    icon.textContent = '⚠️';
+    title.textContent = 'Unanswered Questions';
+    body.textContent = `You have ${unanswered} unanswered question${unanswered>1?'s':''}. Submit anyway?`;
+  } else {
+    icon.textContent = '📋';
+    title.textContent = 'Submit Exam';
+    body.textContent = 'All questions answered! Ready to submit?';
+  }
+  document.getElementById('submitModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('submitModal').classList.remove('open');
+}
+
+function confirmSubmit() {
+  closeModal();
+  submitExam();
+}
+
+// ─────────────────────────────────────────────────
+//  GRADING
+// ─────────────────────────────────────────────────
+function gradeQuestion(q) {
+  const a = answers[q.id];
+  if (q.section === 'mc' || q.section === 'situational') {
+    return { correct: a !== undefined && a === q.answer };
+  }
+  if (q.section === 'tf') {
+    return { correct: a !== undefined && a === q.answer };
+  }
+  if (q.section === 'enumeration') {
+    if (!a || !Array.isArray(a)) return { correct: false, score: 0, total: q.answers.length };
+    let score = 0;
+    if (q.ordered) {
+      // positional matching
+      q.answers.forEach((_, i) => {
+        const userAns = (a[i]||'').toLowerCase().trim();
+        if (q.accepted[i].some(v => v === userAns)) score++;
+      });
+    } else {
+      // set matching
+      const usedCorrect = new Set();
+      a.forEach(userVal => {
+        const uv = (userVal||'').toLowerCase().trim();
+        if (!uv) return;
+        for (let ci = 0; ci < q.accepted.length; ci++) {
+          if (!usedCorrect.has(ci) && q.accepted[ci].some(v => v === uv)) {
+            score++;
+            usedCorrect.add(ci);
+            break;
+          }
+        }
+      });
+    }
+    return { correct: score === q.answers.length, score, total: q.answers.length };
+  }
+  if (q.section === 'identification' || q.section === 'acronyms' || q.section === 'computational') {
+    const userAns = (a||'').toLowerCase().trim().replace(/,/g,'');
+    const correct = q.accepted.some(v => v.toLowerCase().replace(/,/g,'') === userAns || userAns === v.replace(/,/g,'').toLowerCase());
+    return { correct };
+  }
+  return { correct: false };
+}
+
+// ─────────────────────────────────────────────────
+//  SUBMIT EXAM
+// ─────────────────────────────────────────────────
+function submitExam() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'Submitted ✓';
+
+  // Grade all
+  let totalScore = 0;
+  let streak = 0; let maxStreak = 0; let curStreak = 0;
+  const sectionScores = {};
+
+  allQuestions.forEach(q => {
+    if (!sectionScores[q.section]) sectionScores[q.section] = { score: 0, total: 0, label: q.sectionLabel, color: q.sectionColor };
+    const res = gradeQuestion(q);
+    let pts = 0;
+    if (q.section === 'enumeration') {
+      pts = (res.score || 0) / (res.total || 1);
+      sectionScores[q.section].score += pts;
+      sectionScores[q.section].total++;
+      totalScore += pts;
+    } else {
+      pts = res.correct ? 1 : 0;
+      sectionScores[q.section].score += pts;
+      sectionScores[q.section].total++;
+      totalScore += pts;
+    }
+    if (res.correct) { curStreak++; maxStreak = Math.max(maxStreak, curStreak); }
+    else curStreak = 0;
+  });
+
+  // Max possible (enum questions count as 1 each for simplicity here)
+  // Actually let's count each answer blank as 1 point for enum
+  let totalPossible = 0;
+  allQuestions.forEach(q => {
+    if (q.section === 'enumeration') totalPossible += q.answers.length;
+    else totalPossible++;
+  });
+
+  // Recalculate with blank-level scoring for enum
+  let rawScore = 0;
+  allQuestions.forEach(q => {
+    const res = gradeQuestion(q);
+    if (q.section === 'enumeration') rawScore += (res.score || 0);
+    else if (res.correct) rawScore++;
+  });
+
+  const pct = Math.round((rawScore / totalPossible) * 100);
+  const pass = pct >= 75;
+
+  // Show score banner
+  const banner = document.getElementById('scoreBanner');
+  banner.innerHTML = `
+    <div class="score-main">${rawScore}<span style="font-size:28px;color:#7a96c8">/${totalPossible}</span></div>
+    <div class="score-pct">${pct}%</div>
+    <div class="score-status ${pass?'pass':'fail'}">${pass?'✓ PASSED':'✗ FAILED'}</div>
+    <div class="score-streak">🔥 Longest Streak: ${maxStreak} consecutive correct</div>
+    <div class="score-pills">${Object.entries(sectionScores).map(([k,v])=>`<div class="score-pill">${v.label}: <span>${Math.round(v.score)}/${v.total}</span></div>`).join('')}</div>`;
+
+  // Show streak badge
+  if (maxStreak > 0) {
+    const sb = document.getElementById('streakBadge');
+    sb.textContent = `🔥 ${maxStreak} Streak`;
+    sb.classList.add('show');
+  }
+
+  // Performance bars
+  const perfBars = document.getElementById('perfBars');
+  perfBars.innerHTML = Object.entries(sectionScores).map(([k,v]) => {
+    const p = Math.round((v.score / v.total) * 100);
+    const col = p>=75?'#16a34a':p>=50?'#d97706':'#dc2626';
+    return `<div class="perf-row">
+      <div class="perf-label">${v.label}</div>
+      <div class="perf-bar-wrap"><div class="perf-bar" data-pct="${p}" style="background:${col};width:0%">${p}%</div></div>
+      <div class="perf-pct">${Math.round(v.score)}/${v.total}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.perf-bar').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 300);
+
+  // Color-code cards and show explanations
+  allQuestions.forEach(q => showResult(q));
+  updateNav();
+}
+
+// ─────────────────────────────────────────────────
+//  SHOW RESULT PER QUESTION
+// ─────────────────────────────────────────────────
+function showResult(q) {
+  const card = document.getElementById(`card-${q.id}`);
+  const res = gradeQuestion(q);
+  card.classList.remove('flagged');
+
+  if (q.section === 'mc' || q.section === 'situational') {
+    const userAns = answers[q.id];
+    q.options.forEach((opt, i) => {
+      const el = document.getElementById(`opt-${q.id}-${i}`);
+      if (!el) return;
+      el.classList.remove('selected');
+      if (i === q.answer) {
+        if (userAns === i) el.classList.add('opt-correct');
+        else el.classList.add('opt-missed');
+      } else if (i === userAns) {
+        el.classList.add('opt-wrong');
+      } else {
+        el.classList.add('opt-neutral');
+      }
+    });
+    card.classList.add(res.correct ? 'correct-card' : 'wrong-card');
+    showExplanationMC(q);
+  }
+  else if (q.section === 'tf') {
+    const userAns = answers[q.id];
+    const tBtn = document.getElementById(`tf-${q.id}-T`);
+    const fBtn = document.getElementById(`tf-${q.id}-F`);
+    tBtn.classList.remove('selected');
+    fBtn.classList.remove('selected');
+    const correctBtn = q.answer ? tBtn : fBtn;
+    const wrongBtn = q.answer ? fBtn : tBtn;
+    correctBtn.classList.add('tf-correct');
+    if (userAns !== undefined && userAns !== q.answer) wrongBtn.classList.add('tf-wrong');
+    else wrongBtn.classList.add('tf-neutral');
+    if (userAns === undefined) correctBtn.classList.add('tf-missed');
+    card.classList.add(res.correct ? 'correct-card' : 'wrong-card');
+    showExplanationText(q, `Correct Answer: ${q.answer ? 'TRUE' : 'FALSE'}`, q.explanation);
+  }
+  else if (q.section === 'enumeration') {
+    q.answers.forEach((ans, i) => {
+      const inp = document.getElementById(`enum-${q.id}-${i}`);
+      if (!inp) return;
+      inp.disabled = true;
+      const userVal = (answers[q.id]||[])[i] || '';
+      let matchIndex = -1;
+      if (q.ordered) {
+        if (q.accepted[i].some(v => v === userVal.toLowerCase().trim())) matchIndex = i;
+      } else {
+        for (let ci = 0; ci < q.accepted.length; ci++) {
+          if (q.accepted[ci].some(v => v === userVal.toLowerCase().trim())) { matchIndex = ci; break; }
+        }
+      }
+      if (matchIndex >= 0) inp.classList.add('inp-correct');
+      else inp.classList.add('inp-wrong');
+    });
+    card.classList.add(res.correct ? 'correct-card' : 'wrong-card');
+    showExplanationText(q, `Correct Answers: ${q.answers.join(' → ')}`, q.explanation);
+  }
+  else {
+    const inp = document.getElementById(`text-${q.id}`);
+    if (inp) {
+      inp.disabled = true;
+      inp.classList.add(res.correct ? 'inp-correct' : 'inp-wrong');
+    }
+    card.classList.add(res.correct ? 'correct-card' : 'wrong-card');
+    showExplanationText(q, `Correct Answer: ${q.answer}`, q.explanation);
+  }
+}
+
+function showExplanationMC(q) {
+  // Use ORIGINAL order for explanation box
+  const opts = q.origOptions || q.options;
+  const whys = q.origWhy || q.why;
+  const ans = q.origAnswer !== undefined ? q.origAnswer : q.answer;
+  const labels = ['A','B','C','D'];
+
+  const expl = document.getElementById(`expl-${q.id}`);
+  const rev = document.getElementById(`reveal-${q.id}`);
+  rev.textContent = `✓ Correct Answer: ${labels[ans]}. ${opts[ans]}`;
+  rev.classList.add('show');
+
+  expl.innerHTML = `<div class="expl-title">📖 Explanation</div>
+    <div class="expl-general">${q.explanation}</div>
+    <div class="expl-title" style="margin-top:8px">Option Breakdown (Original Order)</div>
+    <div class="expl-options">${opts.map((opt,i)=>`
+      <div class="expl-opt ${i===ans?'expl-correct':'expl-wrong'}">
+        <span class="expl-opt-label">${labels[i]}.</span>${opt} — ${whys[i]}
+      </div>`).join('')}</div>`;
+  expl.classList.add('show');
+}
+
+function showExplanationText(q, revealText, explText) {
+  const rev = document.getElementById(`reveal-${q.id}`);
+  const expl = document.getElementById(`expl-${q.id}`);
+  rev.textContent = `✓ ${revealText}`;
+  rev.classList.add('show');
+  expl.innerHTML = `<div class="expl-title">📖 Explanation</div><div class="expl-general">${explText.replace(/\n/g,'<br>')}</div>`;
+  expl.classList.add('show');
+}
+
+// ─────────────────────────────────────────────────
+//  DARK MODE
+// ─────────────────────────────────────────────────
+function toggleDark() {
+  darkMode = !darkMode;
+  document.body.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  document.getElementById('darkBtn').textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+}
+
+// ─────────────────────────────────────────────────
+//  RETAKE
+// ─────────────────────────────────────────────────
+function retakeExam() {
+  submitted = false;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  flags.clear();
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('submitBtn').textContent = 'Submit ✓';
+  document.getElementById('streakBadge').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  initExam();
+}
+
+// ─────────────────────────────────────────────────
+//  BOOT
+// ─────────────────────────────────────────────────
+initExam();
+</script>
+</body>
+</html>
